@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Entrená una red neuronal artificial real en JavaScript y explorá pesos, activaciones, retropropagación y pérdida en un ejemplo jurídico ficticio.">
+<title>Abocentra Lab | Redes neuronales artificiales aplicadas al Derecho</title>
+<style>
+:root{--navy:#18354e;--ink:#18354a;--muted:#607482;--line:#dce5e9;--page:#f4f7f9;--teal:#087e74;--teal-light:#e5f5f2;--negative:#b45b3b;--surface:#fff;--blue:#2e6da2;--shadow:0 4px 18px #17354e0a}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.48}a{color:var(--teal)}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #26a99d;outline-offset:3px}
+main{max-width:1160px;margin:auto;padding:32px 24px 56px}.intro{max-width:890px;margin-bottom:24px}.intro h1{font-size:clamp(27px,4vw,42px);line-height:1.13;letter-spacing:-1.5px;margin:0 0 12px;font-weight:760}.intro p{font-size:17px;color:var(--muted);margin:0 0 12px}.notice{border-left:3px solid #138c80;background:#eaf5f3;padding:11px 15px;font-size:13px;border-radius:0 8px 8px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:var(--shadow);min-width:0}.card h2{font-size:20px;line-height:1.25;margin:0 0 6px;letter-spacing:-.35px}.card h3{font-size:15px;margin:0 0 10px}.sub{font-size:13px;color:var(--muted);margin:0 0 17px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:18px;margin-bottom:18px}.grid.equal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.full{margin-bottom:18px}.field{margin-bottom:15px}.field label{display:block;font-weight:650;margin-bottom:5px;font-size:13px}select,input[type=number]{width:100%;border:1px solid #bdccd4;border-radius:7px;padding:9px 10px;background:white;color:var(--ink)}input[type=range]{width:100%;accent-color:var(--teal)}.range-line{display:flex;align-items:center;justify-content:space-between;gap:10px}.range-val{font-variant-numeric:tabular-nums;font-weight:750;color:var(--teal)}.tiny{font-size:12px;color:var(--muted);margin:5px 0 0}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{border:1px solid #b6c8d0;background:white;color:var(--navy);padding:9px 13px;border-radius:7px;font-weight:650;font-size:13px;line-height:1.4}.btn:hover:not(:disabled){background:#f0f5f7}.btn.primary{background:var(--teal);border-color:var(--teal);color:white}.btn.primary:hover:not(:disabled){background:#056d65}.btn.wide{width:100%}.status{font-weight:650;font-size:12px;color:var(--muted);margin-top:13px;min-height:22px}.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}.metric{background:white;border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}.metric small{display:block;color:var(--muted);font-size:11px;line-height:1.35}.metric strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(20px,3vw,28px);line-height:1.3;margin-top:5px;letter-spacing:-.8px}.metric span{font-size:11px;color:var(--muted)}.network-scroll{overflow-x:auto;border-radius:9px}.network{display:block;width:100%;height:auto;background:#f8fafb;border:1px solid #e5edf0;border-radius:9px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:10px 0}.swatch{display:inline-block;width:19px;height:3px;vertical-align:middle;margin:0 5px 2px 0;border-radius:10px}.swatch.pos{background:var(--teal)}.swatch.neg{background:var(--negative)}.network text{font-family:inherit;pointer-events:none;font-variant-numeric:tabular-nums}.net-node{cursor:pointer}.net-node:focus-visible{outline:none}.net-node:focus-visible circle{stroke:#00695e;stroke-width:4px}.selected circle{stroke:#087e74;stroke-width:3px}
+.inspect{background:#f4f8fa;border:1px solid #e1e9ed;border-radius:8px;padding:12px;font-size:13px;margin-top:10px;overflow-wrap:anywhere}.inspect p{margin:4px 0}.inspect code{font-size:12px;color:#254f68}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}th{background:#edf3f6;padding:9px 10px;font-weight:650;font-size:12px;color:#34536a;white-space:nowrap}td{border-bottom:1px solid #e6edef;padding:10px;white-space:nowrap}tbody tr:last-child td{border-bottom:0}tbody tr.active{background:#edf8f5}.chip{font-size:11px;font-weight:650;padding:3px 7px;border-radius:5px;display:inline-block;background:#eef3f6;color:#526b7c}.chip.good{background:#e4f4ed;color:#236745}.chip.bad{background:#fcece5;color:#935033}.chip.changed{background:#fff3d8;color:#7a5318}.case-btn{border:1px solid #bbccd2;background:white;color:#254e63;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:650;white-space:nowrap}.case-btn[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}.chart{width:100%;height:220px;display:block}.chart-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.step{border-top:3px solid #8fc3bc;background:#f6faf9;padding:11px;border-radius:5px;font-size:12px;color:var(--muted)}.step b{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}.math{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f4f7f8;padding:9px;border-radius:6px;overflow-wrap:anywhere}.foot{color:var(--muted);font-size:12px;margin-top:20px}.param-table td{padding:6px 8px}.param-table th{padding:7px 8px}.param-table{font-size:12px}.scroll-params{max-height:350px;overflow:auto}.scroll-params th{position:sticky;top:0;z-index:1}.samplebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}.samplebar span{font-size:12px;color:var(--muted);font-weight:650;margin-right:3px}.mobile-note{display:none}
+@media(max-width:900px){.grid,.grid.equal{grid-template-columns:1fr}.controls{grid-row:1}.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){main{padding:22px 13px 35px}.card{padding:15px}.metric-grid{grid-template-columns:1fr 1fr}.metric{padding:12px}.intro h1{letter-spacing:-.7px}.intro p{font-size:15px}.mobile-note{display:block}.table-wrap{margin:0 -2px}.steps{gap:8px}.chart{height:185px}.network{min-width:500px}.network-scroll{margin:0 -2px}}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="lab-header.css">
+</head>
+<body>
+<header class="lab-header">
+  <div class="lab-header-inner">
+    <a class="lab-brand" href="https://abocentra.com.ar/lab/" aria-label="Volver a Abocentra Lab">
+      <span class="lab-brand-mark" aria-hidden="true">A</span>
+      <span>Abocentra Lab<small>Laboratorio experimental</small></span>
+    </a>
+    <a class="lab-back" href="https://abocentra.com.ar/lab/">&#8592; Volver a Abocentra Lab</a>
+  </div>
+</header>
+<main>
+<section class="intro"><h1>Redes neuronales artificiales aplicadas al Derecho</h1><p>Entrená una pequeña red neuronal real desde cero. Observá cómo cambia cada conexión cuando el modelo aprende a detectar discordancias entre una declaración y un registro documental ficticio.</p><div class="notice"><strong>Experimento didáctico.</strong> No analiza expedientes reales ni determina derechos, autenticidad o suficiencia probatoria. El ejemplo reproduce la operación lógica XOR; para esta tarea sencilla bastaría una regla explícita.</div></section>
+<div class="metric-grid" aria-label="Estado del entrenamiento">
+<div class="metric"><small>Épocas completadas</small><strong id="epoch">0</strong><span>1 actualización por época</span></div>
+<div class="metric"><small>Pérdida de entrenamiento</small><strong id="trainLoss">—</strong><span>Entropía cruzada media</span></div>
+<div class="metric"><small>Aciertos de referencia</small><strong id="accuracy">—</strong><span>Sobre las 4 combinaciones</span></div>
+<div class="metric"><small>Parámetros entrenables</small><strong>13</strong><span>9 pesos + 4 sesgos</span></div>
+</div>
+<div class="grid">
+<section class="card"><h2>Interior de la red neuronal</h2><p class="sub">2 entradas · 3 neuronas ocultas (tanh) · 1 salida (sigmoide). Elegí un caso y una neurona para examinar su cálculo.</p>
+<div class="samplebar" id="caseButtons"><span>Entrada del ejemplo:</span></div>
+<p class="tiny mobile-note">Deslizá la red horizontalmente para inspeccionar todas las neuronas.</p><div class="network-scroll" tabindex="0" role="region" aria-label="Diagrama desplazable de la red neuronal"><svg id="network" class="network" viewBox="0 0 640 370" role="group" aria-label="Red neuronal interactiva con conexiones ponderadas"></svg></div>
+<div class="legend"><span><i class="swatch pos"></i>Peso positivo</span><span><i class="swatch neg"></i>Peso negativo</span><span>Grosor = magnitud del peso</span><span>Dentro del nodo: activación actual</span></div>
+<div id="inspector" class="inspect" aria-live="off"></div>
+</section>
+<section class="card controls"><h2>Entrenamiento</h2><p class="sub">Modificá los datos o la tasa de aprendizaje y compará el comportamiento.</p>
+<div class="field"><label for="dataset">Conjunto de entrenamiento</label><select id="dataset"><option value="balanced">Completo y equilibrado (4 casos)</option><option value="missing">Incompleto (falta 0, 1)</option><option value="imbalanced">Desbalanceado (predomina sin alerta)</option><option value="noisy">Etiqueta errónea (1, 0 marcado sin alerta)</option></select><p class="tiny" id="datasetInfo"></p></div>
+<div class="field"><div class="range-line"><label for="lr">Tasa de aprendizaje</label><output id="lrValue" class="range-val">0,60</output></div><input id="lr" type="range" min="0.01" max="2" value=".6" step=".01"><p class="tiny">Tamaño de cada ajuste calculado por descenso por gradiente.</p></div>
+<div class="field"><label for="seed">Semilla de inicialización</label><input id="seed" type="number" min="1" max="2147483647" step="1" value="42"><p class="tiny">Reiniciá con la misma semilla para comparar los escenarios de forma reproducible.</p></div>
+<div class="buttons"><button class="btn primary wide" id="run">Entrenar automáticamente</button><button class="btn" id="step">+ 1 época</button><button class="btn" id="hundred">+ 100 épocas</button><button class="btn" id="reset">Reiniciar</button></div>
+<div id="status" class="status" role="status">Modelo inicializado, sin entrenamiento.</div>
+<div class="notice" style="margin-top:12px"><strong>Una época:</strong> se calculan las predicciones de todos los ejemplos seleccionados, sus gradientes medios y una actualización de los 13 parámetros.</div>
+</section>
+</div>
+<div class="grid equal">
+<section class="card"><h2>Evolución de la pérdida</h2><p class="sub">Valores calculados realmente durante el entrenamiento. La referencia siempre conserva las etiquetas XOR correctas.</p><canvas class="chart" id="chart" role="img" aria-label="Gráfico de pérdidas de entrenamiento y los cuatro casos de referencia"></canvas><div class="chart-labels"><span>Épocas desde la inicialización</span><span id="chartScale"></span></div><div class="legend"><span><i class="swatch pos"></i>Entrenamiento</span><span><i class="swatch neg"></i>Referencia completa</span></div><p class="tiny">La referencia incluye casos de entrenamiento y, cuando corresponde, un caso omitido. No es un conjunto de prueba independiente.</p></section>
+<section class="card"><h2>Pesos y sesgos</h2><p class="sub">Parámetros iniciales y actuales. Δ es el cambio de la última época; ∇ es su gradiente medio antes de esa actualización.</p><div class="table-wrap scroll-params"><table class="param-table"><thead><tr><th>Parámetro</th><th>Inicial</th><th>Actual</th><th>Δ</th><th>∇</th></tr></thead><tbody id="params"></tbody></table></div></section>
+</div>
+<section class="card full"><h2>Predicciones antes y después</h2><p class="sub">Una alerta de discordancia se activa si exactamente uno de los dos registros indica que la constancia existe. El umbral del modelo es 0,50.</p><p class="tiny mobile-note">Deslizá horizontalmente para ver todas las columnas.</p><div class="table-wrap"><table><thead><tr><th>Declara adjunto (X1)</th><th>Figura en registro (X2)</th><th>Esperado</th><th>Datos de entrenamiento</th><th>Antes</th><th>Ahora</th><th>Resultado</th><th>Inspeccionar</th></tr></thead><tbody id="predictions"></tbody></table></div><p class="tiny" id="diagnostic"></p></section>
+<section class="card full"><h2>Cómo aprende la red</h2><div class="steps"><div class="step"><b>1. Propagación hacia adelante</b>Combina entradas, pesos y sesgos; aplica las activaciones hasta la salida.</div><div class="step"><b>2. Pérdida</b>Compara la salida con la etiqueta y cuantifica el error mediante entropía cruzada.</div><div class="step"><b>3. Retropropagación</b>Aplica la regla de la cadena para calcular el gradiente de cada peso y sesgo.</div><div class="step"><b>4. Actualización</b>Resta el gradiente multiplicado por la tasa de aprendizaje. El ciclo vuelve a empezar.</div></div><p class="math">parámetro nuevo = parámetro anterior − tasa de aprendizaje × gradiente</p><p class="tiny">El valor de salida es una puntuación del modelo, no una probabilidad jurídica verificada. Un error bajo en los ejemplos vistos no garantiza generalización.</p></section>
+<footer class="foot">Abocentra Lab · Experimento local, sin API, sin librerías externas y sin transmisión de datos.</footer>
+</main>
+<script id="model-core">
+/* Red 2–3–1 densa. Parámetros: W1 (3×2), b1 (3), W2 (3), b2 (1).
+   Entrenamiento por gradiente descendente de lote completo.
+   Las derivadas son analíticas; no hay respuestas precalculadas ni simulación. */
+const CASES = [
+ {x:[0,0],y:0},{x:[0,1],y:1},{x:[1,0],y:1},{x:[1,1],y:0}
+];
+const copy = p => p.slice();
+function seedRandom(seed) {
+ let s=seed>>>0;
+ return () => {s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296;};
+}
+function initialize(seed) {
+ const rng=seedRandom(seed);
+ // Inicialización Glorot uniforme, diferente para cada capa; sesgos iniciales cero.
+ return [...Array.from({length:6},()=> (rng()*2-1)*Math.sqrt(6/5)),0,0,0,
+ ...Array.from({length:3},()=> (rng()*2-1)*Math.sqrt(6/4)),0];
+}
+function sigmoid(z){return z>=0?1/(1+Math.exp(-z)):Math.exp(z)/(1+Math.exp(z));}
+function forward(p,x){
+ const z1=[0,1,2].map(j=>p[2*j]*x[0]+p[2*j+1]*x[1]+p[6+j]);
+ const a1=z1.map(Math.tanh);
+ const z2=a1.reduce((s,a,j)=>s+a*p[9+j],p[12]);
+ return {z1,a1,z2,yhat:sigmoid(z2)};
+}
+// BCE calculada desde el logit: estable aun para salidas cercanas a 0 o 1.
+function lossOne(z,y){return Math.max(z,0)-z*y+Math.log1p(Math.exp(-Math.abs(z)));}
+function meanLoss(p,data){return data.reduce((s,d)=>s+lossOne(forward(p,d.x).z2,d.y),0)/data.length;}
+function gradient(p,data){
+ const g=Array(13).fill(0);
+ for(const d of data){
+  const {a1,yhat}=forward(p,d.x);
+  // Derivada de BCE + sigmoide respecto al logit de salida.
+  const delta2=yhat-d.y;
+  for(let j=0;j<3;j++){
+   g[9+j]+=delta2*a1[j];
+   // Retropropagamos a través del peso de salida y la derivada de tanh.
+   const delta1=delta2*p[9+j]*(1-a1[j]*a1[j]);
+   g[2*j]+=delta1*d.x[0];g[2*j+1]+=delta1*d.x[1];g[6+j]+=delta1;
+  }
+  g[12]+=delta2;
+ }
+ return g.map(v=>v/data.length);
+}
+function update(p,data,lr){const g=gradient(p,data);const next=p.map((v,i)=>v-lr*g[i]);return {next,g,delta:next.map((v,i)=>v-p[i])};}
+function dataset(mode){
+ const cloned=CASES.map(d=>({x:d.x.slice(),y:d.y}));
+ if(mode==='missing')return cloned.filter((_,i)=>i!==1);
+ if(mode==='imbalanced')return [...Array(8).fill(cloned[0]),cloned[1],cloned[2],...Array(8).fill(cloned[3])];
+ if(mode==='noisy')cloned[2].y=0;
+ return cloned;
+}
+function accuracy(p,data=CASES){return data.filter(d=>Number(forward(p,d.x).yhat>=.5)===d.y).length/data.length;}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=(n,k=3)=>Number(n).toLocaleString('es-AR',{minimumFractionDigits:k,maximumFractionDigits:k});
+const signed=n=> (n>0?'+':'')+fmt(n,4);
+const descriptions={
+ balanced:'Una aparición de cada combinación, con su etiqueta correcta.',
+ missing:'Se omite el caso (0,1). La referencia sigue evaluando los cuatro casos.',
+ imbalanced:'18 ejemplos: 8 repeticiones de cada caso sin alerta; una de cada caso con alerta.',
+ noisy:'El caso (1,0) tiene una etiqueta de entrenamiento incorrecta. La referencia conserva el valor correcto.'
+};
+const labels=['X1 → N1','X2 → N1','X1 → N2','X2 → N2','X1 → N3','X2 → N3','Sesgo N1','Sesgo N2','Sesgo N3','N1 → Y','N2 → Y','N3 → Y','Sesgo Y'];
+let p,initial,base,data,epoch,history,last,mode,selectedCase=2,selectedNode='h0',running=false,raf=0;
+function validSeed(){let n=Math.trunc(Number($('seed').value));if(!Number.isFinite(n)||n<1||n>2147483647)n=42;$('seed').value=n;return n;}
+function rec(){history.push({epoch,train:meanLoss(p,data),ref:meanLoss(p,CASES)});if(history.length>5000)history=history.filter((_,i)=>i%2===0||i===history.length-1);}
+function reset(message='Modelo inicializado, sin entrenamiento.'){
+ pause();mode=$('dataset').value;data=dataset(mode);p=initialize(validSeed());initial=copy(p);base=CASES.map(d=>forward(p,d.x).yhat);epoch=0;history=[];last=null;rec();$('datasetInfo').textContent=descriptions[mode];$('status').textContent=message;render();
+}
+function one(){let result=update(p,data,Number($('lr').value));if(!result.next.every(Number.isFinite)){pause();$('status').textContent='El cálculo dejó de ser finito. Reiniciá o reducí la tasa.';return false;}p=result.next;last=result;epoch++;rec();return true;}
+function advance(count){for(let i=0;i<count;i++)if(!one())break;render();}
+function pause(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;$('run').textContent='Entrenar automáticamente';$('step').disabled=false;$('hundred').disabled=false;}
+function auto(){
+ if(running){pause();$('status').textContent='Entrenamiento pausado.';return;}
+ running=true;$('run').textContent='Pausar entrenamiento';$('step').disabled=true;$('hundred').disabled=true;$('status').textContent='Entrenando…';
+ let prev=0;const frame=t=>{if(!running)return;if(t-prev>=90){prev=t;advance(12);if(epoch>=100000){pause();$('status').textContent='Límite de 100.000 épocas alcanzado.';return;}}if(running)raf=requestAnimationFrame(frame);};raf=requestAnimationFrame(frame);
+}
+function caseSelect(i){selectedCase=i;renderNetwork();renderCases();renderPredictions();}
+function renderCases(){const box=$('caseButtons');box.replaceChildren();const label=document.createElement('span');label.textContent='Entrada del ejemplo:';box.append(label);CASES.forEach((d,i)=>{const b=document.createElement('button');b.className='case-btn';b.textContent=d.x.join(', ');b.setAttribute('aria-pressed',String(i===selectedCase));b.onclick=()=>caseSelect(i);box.append(b);});}
+const ns='http://www.w3.org/2000/svg';
+function el(tag,attrs={},text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;return e;}
+function renderNetwork(){
+ const svg=$('network'),f=forward(p,CASES[selectedCase].x),x=CASES[selectedCase].x;svg.replaceChildren();
+ const inp=[[90,115],[90,253]],hid=[[320,77],[320,184],[320,291]],out=[550,184];
+ const heading=(x,txt)=>svg.append(el('text',{x,y:25,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#36566b'},txt));
+ heading(90,'Entrada');heading(320,'Capa oculta');heading(550,'Salida');
+ function line(a,b,w,name){const l=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:w>=0?'#08877c':'#b45b3b','stroke-width':Math.min(7,1+Math.abs(w)*1.35),opacity:.78,'stroke-linecap':'round'});l.append(el('title',{},name+': '+fmt(w,4)));svg.append(l);}
+ inp.forEach((a,i)=>hid.forEach((b,j)=>line(a,b,p[2*j+i],labels[2*j+i])));
+ hid.forEach((a,j)=>line(a,out,p[9+j],labels[9+j]));
+ // Etiquetas de pesos separadas de los cruces para conservar legibilidad.
+ for(let j=0;j<3;j++){
+  const b=hid[j];
+  svg.append(el('text',{x:235,y:b[1]-13,'font-size':11,'text-anchor':'end',fill:'#304e64',stroke:'#f8fafb','stroke-width':4,'paint-order':'stroke'},'w1 '+fmt(p[2*j],2)));
+  svg.append(el('text',{x:235,y:b[1]+14,'font-size':11,'text-anchor':'end',fill:'#304e64',stroke:'#f8fafb','stroke-width':4,'paint-order':'stroke'},'w2 '+fmt(p[2*j+1],2)));
+  svg.append(el('text',{x:435,y:(b[1]+out[1])/2-8,'font-size':12,'text-anchor':'middle',fill:'#304e64',stroke:'#f8fafb','stroke-width':4,'paint-order':'stroke'},fmt(p[9+j],2)));
+ }
+ function node(pt,id,name,value,sub,color,interactive){
+  const g=el('g',{class:(interactive?'net-node ':'')+(selectedNode===id?'selected':'')});
+  if(interactive){g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label','Inspeccionar '+name);g.setAttribute('aria-pressed',String(selectedNode===id));const select=()=>{selectedNode=id;renderNetwork();};g.addEventListener('click',select);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();svg.querySelector('[data-node="'+id+'"]')?.focus();}});g.setAttribute('data-node',id);}
+  g.append(el('circle',{cx:pt[0],cy:pt[1],r:32,fill:color,stroke:'#7997a7','stroke-width':1.5}),el('text',{x:pt[0],y:pt[1]-5,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#27485e'},name),el('text',{x:pt[0],y:pt[1]+13,'text-anchor':'middle','font-size':14,'font-weight':750,fill:'#18354e'},fmt(value,2)),el('text',{x:pt[0],y:pt[1]+48,'text-anchor':'middle','font-size':10.5,fill:'#486578'},sub));svg.append(g);
+ }
+ node(inp[0],'x0','X1',x[0],'Declara adjunto','#e3eef5',false);node(inp[1],'x1','X2',x[1],'Figura en registro','#e3eef5',false);
+ hid.forEach((pt,j)=>node(pt,'h'+j,'N'+(j+1),f.a1[j],'b = '+fmt(p[6+j],2),f.a1[j]>=0?'#e0f2ee':'#f8e9df',true));
+ node(out,'y','Y',f.yhat,f.yhat>=.5?'Alerta':'Sin alerta',f.yhat>=.5?'#f7e8dd':'#dff3ec',true);
+ svg.append(el('text',{x:550,y:260,'text-anchor':'middle','font-size':12,fill:'#486578'},'b = '+fmt(p[12],2)));
+ if(selectedNode==='y')$('inspector').innerHTML='<strong>Neurona de salida Y · sigmoide</strong><p><code>z = '+f.a1.map((a,j)=>'('+fmt(a,3)+' × '+fmt(p[9+j],3)+')').join(' + ')+' + ('+fmt(p[12],3)+') = '+fmt(f.z2,4)+'</code></p><p>σ(z) = 1 / (1 + e<sup>−z</sup>) = <strong>'+fmt(f.yhat,4)+'</strong>.</p>';
+ else {let j=Number(selectedNode.slice(1));$('inspector').innerHTML='<strong>Neurona oculta N'+(j+1)+' · tanh</strong><p><code>z = ('+x[0]+' × '+fmt(p[2*j],3)+') + ('+x[1]+' × '+fmt(p[2*j+1],3)+') + ('+fmt(p[6+j],3)+') = '+fmt(f.z1[j],4)+'</code></p><p>tanh(z) = <strong>'+fmt(f.a1[j],4)+'</strong> · transforma el cálculo en un valor entre −1 y 1.</p>';}
+}
+function renderPredictions(){
+ $('predictions').innerHTML=CASES.map((d,i)=>{
+  const y=forward(p,d.x).yhat, pred=Number(y>=.5),ok=pred===d.y,seen=data.filter(e=>e.x[0]===d.x[0]&&e.x[1]===d.x[1]),wrong=seen.some(e=>e.y!==d.y);
+  let training=seen.length?'<span class="chip '+(wrong?'changed':'')+'">'+seen.length+' × etiqueta '+seen[0].y+(wrong?' (errónea)':'')+'</span>':'<span class="chip changed">No incluido</span>';
+  return '<tr class="'+(i===selectedCase?'active':'')+'"><td>'+d.x[0]+'</td><td>'+d.x[1]+'</td><td>'+d.y+' — '+(d.y?'Alerta':'Sin alerta')+'</td><td>'+training+'</td><td>'+fmt(base[i],4)+'</td><td><strong>'+fmt(y,4)+'</strong></td><td><span class="chip '+(ok?'good':'bad')+'">'+(ok?'Acierto':'Error')+'</span></td><td><button class="case-btn" data-case="'+i+'" aria-pressed="'+(i===selectedCase)+'">Ver red</button></td></tr>';
+ }).join('');
+ $('predictions').querySelectorAll('button').forEach(b=>b.onclick=()=>caseSelect(Number(b.dataset.case)));
+ $('diagnostic').textContent='Referencia fija: '+Math.round(accuracy(p)*4)+' de 4 clasificados correctamente. '+(mode==='balanced'?'Los cuatro casos también forman parte del entrenamiento; no mide generalización fuera de esta tabla.':mode==='missing'?'El caso (0,1) es una combinación no vista en este entrenamiento.':mode==='noisy'?'La etiqueta errónea se usa para entrenar, no para juzgar los aciertos de referencia.':'El desbalance es de frecuencia de ejemplos, no una medición de discriminación social.');
+}
+function renderParams(){$('params').innerHTML=labels.map((name,i)=>'<tr><td>'+name+'</td><td>'+fmt(initial[i],4)+'</td><td><strong>'+fmt(p[i],4)+'</strong></td><td>'+ (last?signed(last.delta[i]):'—')+'</td><td>'+(last?signed(last.g[i]):'—')+'</td></tr>').join('');}
+function renderChart(){
+ const c=$('chart'),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(10,rect.width),h=Math.max(10,rect.height);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const ctx=c.getContext('2d');ctx.scale(dpr,dpr);const left=44,right=10,top=12,bottom=28,ww=w-left-right,hh=h-top-bottom;
+ const ymax=Math.max(.1,...history.map(d=>Math.max(d.train,d.ref)))*1.08, xmax=Math.max(1,epoch);ctx.font='11px system-ui';ctx.strokeStyle='#dce6ea';ctx.fillStyle='#607482';ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){let y=top+hh*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(fmt(ymax*(1-i/4),2),left-6,y+4);}
+ const ticks=Math.min(4,xmax);for(let i=0;i<=ticks;i++){let value=Math.round(xmax*i/ticks),x=left+ww*value/xmax;ctx.textAlign='center';ctx.fillText(value.toLocaleString('es-AR'),x,h-7);}
+ function line(key,color){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;history.forEach((a,i)=>{let x=left+ww*a.epoch/xmax,y=top+hh*(1-a[key]/ymax);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();const a=history.at(-1);ctx.fillStyle=color;ctx.beginPath();ctx.arc(left+ww*a.epoch/xmax,top+hh*(1-a[key]/ymax),3,0,Math.PI*2);ctx.fill();}
+ line('train','#087e74');line('ref','#b45b3b');$('chartScale').textContent='Pérdida de referencia: '+fmt(history.at(-1).ref,4);
+ c.setAttribute('aria-label','Pérdida inicial '+fmt(history[0].train,4)+'; pérdida de entrenamiento actual '+fmt(history.at(-1).train,4)+'; referencia actual '+fmt(history.at(-1).ref,4)+'.');
+}
+function render(){$('epoch').textContent=epoch.toLocaleString('es-AR');$('trainLoss').textContent=fmt(meanLoss(p,data),4);$('accuracy').textContent=Math.round(accuracy(p)*100)+' %';renderNetwork();renderParams();renderPredictions();renderChart();}
+$('run').onclick=auto;$('step').onclick=()=>{advance(1);$('status').textContent='Última época completada.';};$('hundred').onclick=()=>{advance(100);$('status').textContent='Bloque de 100 épocas completado.';};$('reset').onclick=()=>reset();$('dataset').onchange=()=>reset('Escenario cambiado: la red se reinició.');$('lr').oninput=()=>$('lrValue').textContent=fmt(Number($('lr').value),2);
+window.addEventListener('resize',renderChart);window.addEventListener('pagehide',pause);
+renderCases();reset();
+</script>
+</body>
+</html>
